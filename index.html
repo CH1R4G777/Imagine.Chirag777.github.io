@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chirag Goyal — Social Media Executive</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a0a; --surface:#111; --card:#161616;
+  --accent:#e8c547; --accent2:#4ecdc4; --text:#f0ede8;
+  --muted:#555; --border:#1e1e1e;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;line-height:1.6;overflow-x:hidden;}
+
+/* CURSOR GLOW */
+.cursor-glow{position:fixed;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(232,197,71,0.06) 0%,transparent 70%);pointer-events:none;z-index:0;transform:translate(-50%,-50%);transition:left 0.15s ease,top 0.15s ease;}
+
+/* CANVAS PARTICLES */
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.2rem 3rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);background:rgba(10,10,10,0.8);backdrop-filter:blur(20px);}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.1rem;font-style:italic;color:var(--accent);letter-spacing:.02em;}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--accent);transition:width .3s;}
+.nav-links a:hover{color:var(--accent);}
+.nav-links a:hover::after{width:100%;}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative;z-index:1;}
+.hero-left{display:flex;flex-direction:column;justify-content:center;padding:8rem 4rem 4rem 5rem;}
+.hero-tag{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .2s forwards;display:flex;align-items:center;gap:.75rem;}
+.hero-tag::before{content:'';display:inline-block;width:24px;height:1px;background:var(--accent);}
+.hero-name{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,6vw,6.5rem);font-weight:900;line-height:1.0;letter-spacing:-.02em;margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .4s forwards;}
+.hero-name span{display:block;font-style:italic;font-weight:400;color:var(--accent);position:relative;}
+.hero-desc{font-size:1rem;color:#888;max-width:420px;line-height:1.9;margin-bottom:3rem;opacity:0;animation:fadeUp .8s .6s forwards;}
+.hero-badges{display:flex;flex-wrap:wrap;gap:.6rem;opacity:0;animation:fadeUp .8s .8s forwards;}
+.hero-badge{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;padding:.4rem 1rem;border:1px solid var(--border);color:var(--muted);transition:all .3s;cursor:default;}
+.hero-badge:hover{border-color:var(--accent);color:var(--accent);}
+
+/* HERO RIGHT */
+.hero-right{display:flex;align-items:center;justify-content:center;padding:8rem 5rem 4rem 2rem;position:relative;}
+.orbit-wrap{width:340px;height:340px;position:relative;opacity:0;animation:fadeIn 1s .6s forwards;}
+.orbit-ring{position:absolute;border-radius:50%;border:1px solid rgba(232,197,71,0.12);animation:spin 25s linear infinite;}
+.orbit-ring:nth-child(1){inset:0;}
+.orbit-ring:nth-child(2){inset:30px;border-color:rgba(78,205,196,0.08);animation-duration:35s;animation-direction:reverse;}
+.orbit-ring:nth-child(3){inset:60px;border-color:rgba(232,197,71,0.06);animation-duration:20s;}
+.orbit-center{position:absolute;inset:80px;background:var(--card);border-radius:50%;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;}
+.orbit-center .num{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--accent);line-height:1;}
+.orbit-center .lbl{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-align:center;padding:0 1.5rem;}
+
+/* ORBIT DOTS */
+.orbit-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--accent);top:50%;left:50%;margin:-4px 0 0 -4px;}
+
+/* FLOATING PILLS */
+.fpill{position:absolute;background:rgba(22,22,22,0.9);border:1px solid var(--border);backdrop-filter:blur(8px);padding:.5rem 1rem;display:flex;align-items:center;gap:.5rem;animation:float 4s ease-in-out infinite;white-space:nowrap;}
+.fpill:nth-child(5){top:8%;right:-8%;animation-delay:0s;}
+.fpill:nth-child(6){bottom:12%;left:-8%;animation-delay:1.5s;}
+.fpill:nth-child(7){top:60%;right:-12%;animation-delay:.8s;}
+.fpill .pdot{width:5px;height:5px;border-radius:50%;}
+.fpill span{font-family:'DM Mono',monospace;font-size:.62rem;color:#999;letter-spacing:.08em;}
+
+/* SECTION */
+.sec{padding:7rem 5rem;max-width:1200px;margin:0 auto;position:relative;z-index:1;}
+.slabel{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;display:flex;align-items:center;gap:.75rem;}
+.slabel::before{content:'';display:inline-block;width:20px;height:1px;background:var(--accent);}
+.stitle{font-family:'Playfair Display',serif;font-size:clamp(2rem,3.5vw,3rem);font-weight:700;line-height:1.15;margin-bottom:3rem;}
+.stitle em{font-style:italic;color:var(--accent);}
+.divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);position:relative;z-index:1;}
+
+/* ABOUT */
+.about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:5rem;align-items:start;}
+.about-text p{color:#888;line-height:1.9;font-size:1rem;margin-bottom:1.5rem;}
+.contact-list{list-style:none;display:flex;flex-direction:column;gap:1rem;}
+.contact-list li{display:flex;align-items:center;gap:1rem;font-family:'DM Mono',monospace;font-size:.78rem;color:#999;transition:color .3s;}
+.contact-list li:hover{color:var(--accent);}
+.cicon{width:38px;height:38px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;transition:border-color .3s;}
+.contact-list li:hover .cicon{border-color:var(--accent);}
+
+/* EXPERIENCE */
+.exp-item{display:grid;grid-template-columns:150px 1fr;gap:0 3rem;padding:2.5rem 0;border-bottom:1px solid var(--border);transition:all .3s;position:relative;overflow:hidden;}
+.exp-item::before{content:'';position:absolute;left:0;top:0;width:2px;height:0;background:var(--accent);transition:height .4s;}
+.exp-item:hover::before{height:100%;}
+.exp-item:first-child{border-top:1px solid var(--border);}
+.exp-date{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);letter-spacing:.1em;padding-top:.2rem;}
+.exp-role{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;margin-bottom:.2rem;transition:color .3s;}
+.exp-item:hover .exp-role{color:var(--accent);}
+.exp-co{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.9rem;}
+.exp-desc{color:#777;font-size:.88rem;line-height:1.85;}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.9rem;}
+.tag{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;padding:.28rem .7rem;border:1px solid var(--border);color:var(--muted);transition:all .25s;}
+.tag:hover{border-color:var(--accent);color:var(--accent);}
+.tag.h{border-color:rgba(232,197,71,0.4);color:var(--accent);}
+
+/* WORK SAMPLES */
+.work-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border);}
+.wcard{background:var(--bg);overflow:hidden;position:relative;transition:background .3s;}
+.wcard:hover{background:#0f0f0f;}
+.wcard-thumb{width:100%;aspect-ratio:16/9;display:block;}
+.wcard-body{padding:1.5rem;}
+.wcard-platform{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent2);margin-bottom:.4rem;}
+.wcard-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:.5rem;}
+.wcard-desc{font-size:.82rem;color:#666;line-height:1.75;margin-bottom:1rem;}
+.wstats{display:flex;gap:1.5rem;margin-bottom:1rem;}
+.wstat-num{font-family:'DM Mono',monospace;font-size:.85rem;color:var(--accent);}
+.wstat-lbl{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.wlink{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:.1rem;cursor:pointer;transition:color .25s,border-color .25s;display:inline-block;}
+.wlink:hover{color:var(--accent);border-color:var(--accent);}
+
+/* PLATFORMS */
+.plat-strip{display:flex;gap:1px;background:var(--border);}
+.plat{flex:1;background:var(--bg);padding:2rem;text-align:center;transition:background .3s;cursor:default;}
+.plat:hover{background:var(--card);}
+.plat-icon{font-size:1.6rem;margin-bottom:.5rem;}
+.plat-name{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);}
+
+/* MARQUEE */
+.mq-wrap{overflow:hidden;padding:1.4rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.mq{display:flex;gap:3rem;animation:marquee 22s linear infinite;width:max-content;}
+.mbadge{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#444;white-space:nowrap;display:flex;align-items:center;gap:.75rem;}
+.mbadge::before{content:'◆';color:var(--accent);font-size:.38rem;}
+
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.skcard{background:var(--bg);padding:2rem;transition:all .3s;position:relative;overflow:hidden;}
+.skcard::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--accent);transition:width .4s;}
+.skcard:hover::after{width:100%;}
+.skcard:hover{background:var(--card);}
+.skicon{font-size:1.4rem;margin-bottom:1rem;}
+.sktitle{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:.75rem;}
+.skitems{font-family:'DM Mono',monospace;font-size:.63rem;color:var(--muted);line-height:2.1;letter-spacing:.04em;}
+
+/* EDUCATION */
+.edu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.educard{background:var(--bg);padding:2.5rem 2rem;transition:background .3s;position:relative;overflow:hidden;}
+.educard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);transform:scaleX(0);transition:transform .4s;}
+.educard:hover::before{transform:scaleX(1);}
+.educard:hover{background:var(--card);}
+.eduyear{font-family:'DM Mono',monospace;font-size:.63rem;color:var(--accent);letter-spacing:.15em;margin-bottom:1rem;}
+.edudeg{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;margin-bottom:.5rem;line-height:1.3;}
+.edusch{font-family:'DM Mono',monospace;font-size:.63rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:3rem 5rem;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;}
+.f-name{font-family:'Playfair Display',serif;font-style:italic;font-size:1.2rem;color:var(--accent);}
+.f-copy,.f-contact{font-family:'DM Mono',monospace;font-size:.63rem;color:var(--muted);letter-spacing:.08em;}
+
+/* SCROLL PROGRESS */
+.progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--accent);z-index:200;transition:width .1s;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}  }
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@keyframes orbitDot{from{transform:rotate(0deg) translateX(140px) rotate(0deg);}to{transform:rotate(360deg) translateX(140px) rotate(-360deg);}}
+@keyframes orbitDot2{from{transform:rotate(180deg) translateX(105px) rotate(-180deg);}to{transform:rotate(540deg) translateX(105px) rotate(-540deg);}}
+@keyframes pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1);}
+.reveal.visible{opacity:1;transform:none;}
+.reveal-left{opacity:0;transform:translateX(-32px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1);}
+.reveal-left.visible{opacity:1;transform:none;}
+
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem;}.nav-links{display:none;}
+  .hero{grid-template-columns:1fr;min-height:auto;}.hero-left{padding:7rem 2rem 2rem;}.hero-right{display:none;}
+  .sec{padding:4rem 2rem;}
+  .about-grid,.skills-grid,.edu-grid,.work-grid{grid-template-columns:1fr;}
+  .plat-strip{flex-wrap:wrap;}
+  .exp-item{grid-template-columns:1fr;gap:.5rem;}
+  footer{flex-direction:column;gap:1rem;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="pgbar"></div>
+<div class="cursor-glow" id="cglow"></div>
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Chirag Goyal</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero" style="z-index:1;position:relative;">
+  <div class="hero-left">
+    <div class="hero-tag">Social Media Executive · Content Creator</div>
+    <h1 class="hero-name">Chirag<br><span>Goyal.</span></h1>
+    <p class="hero-desc">Building digital brands, crafting narratives, and driving measurable audience growth across every major platform.</p>
+    <div class="hero-badges">
+      <span class="hero-badge">LinkedIn</span>
+      <span class="hero-badge">Instagram</span>
+      <span class="hero-badge">YouTube</span>
+      <span class="hero-badge">GA4</span>
+      <span class="hero-badge">SEMrush</span>
+      <span class="hero-badge">Content Strategy</span>
+      <span class="hero-badge">Canva</span>
+      <span class="hero-badge">CapCut</span>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="orbit-wrap">
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring"></div>
+      <div class="orbit-center">
+        <div class="num">4+</div>
+        <div class="lbl">Years Digital Experience</div>
+      </div>
+      <!-- Orbiting dots -->
+      <div style="position:absolute;inset:0;animation:orbitDot 8s linear infinite;border-radius:50%;">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--accent);position:absolute;top:50%;left:50%;margin:-4px;"></div>
+      </div>
+      <div style="position:absolute;inset:0;animation:orbitDot2 12s linear infinite;border-radius:50%;">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--accent2);position:absolute;top:50%;left:50%;margin:-3px;"></div>
+      </div>
+      <div class="fpill"><div class="pdot" style="background:var(--accent2);"></div><span>Currently @ RMoney</span></div>
+      <div class="fpill"><div class="pdot" style="background:var(--accent);"></div><span>GA4 · SEMrush · GSC</span></div>
+      <div class="fpill"><div class="pdot" style="background:#ff6b9d;"></div><span>YouTube · Instagram · LinkedIn</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section class="sec" id="about">
+  <div class="slabel">About Me</div>
+  <div class="stitle">Strategy meets <em>storytelling</em></div>
+  <div class="about-grid">
+    <div class="about-text reveal-left">
+      <p>I'm an experienced Social Media Executive and Content Creator with a strong track record of building engaging digital content and managing brand presence across multiple platforms — from Instagram to LinkedIn to YouTube.</p>
+      <p>My approach blends creative storytelling with data-driven strategy. I use tools like Google Analytics, GA4, SEMrush, and YouTube Analytics to track what works, optimize what doesn't, and deliver campaigns that actually move the needle.</p>
+      <p>Currently driving digital growth at <strong style="color:var(--accent)">RMoney</strong>, where I manage full-funnel social media strategy, content production, and performance reporting. Previously helped grow music artists and wellness brands as a social media manager at Shri Hari Narayan Production.</p>
+    </div>
+    <div class="reveal" id="contact">
+      <div class="slabel" style="margin-bottom:1.5rem;">Contact</div>
+      <ul class="contact-list">
+        <li><div class="cicon">📞</div>+91-9460867946</li>
+        <li><div class="cicon">✉️</div>chiraggoyal0321@gmail.com</li>
+        <li><div class="cicon">📍</div>Agra, Uttar Pradesh</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCE -->
+<section class="sec" id="experience">
+  <div class="slabel">Work Experience</div>
+  <div class="stitle">Where I've <em>made an impact</em></div>
+  <div class="reveal">
+    <div class="exp-item">
+      <div class="exp-date">2025 — Now</div>
+      <div>
+        <div class="exp-role">Social Media Executive &amp; Content Strategist</div>
+        <div class="exp-co">RMoney · Agra</div>
+        <p class="exp-desc">Lead social media management across LinkedIn, Instagram, Facebook, Twitter (X), and YouTube. Drive audience growth, engagement optimization, and performance marketing. Utilize GA4, Google Search Console, SEMrush, and YouTube Analytics to track KPIs and optimize campaigns. Plan multimedia content, manage editorial calendars, and execute conversion-focused campaigns aligned with business goals.</p>
+        <div class="tags">
+          <span class="tag h">LinkedIn</span><span class="tag h">Instagram</span><span class="tag h">YouTube</span>
+          <span class="tag">GA4</span><span class="tag">SEMrush</span><span class="tag">Content Strategy</span><span class="tag">Performance Marketing</span>
+        </div>
+      </div>
+    </div>
+    <div class="exp-item">
+      <div class="exp-date">2021 — 2025</div>
+      <div>
+        <div class="exp-role">Social Media Manager</div>
+        <div class="exp-co">Shri Hari Narayan Production</div>
+        <p class="exp-desc">Planned, created, and implemented social media campaigns for artists and wellness brands. Built and grew YouTube channels and Instagram pages from the ground up — including Singer Nikhil Verma's music channel and EN Wellness's digital presence. Produced multimedia content: videos, reels, thumbnails, and written posts. Ran release campaigns for music projects and managed cross-platform analytics to maximize reach and follower growth.</p>
+        <div class="tags">
+          <span class="tag h">Artist Branding</span><span class="tag h">Reels &amp; Video</span>
+          <span class="tag">Instagram</span><span class="tag">YouTube</span><span class="tag">Content Planning</span><span class="tag">Analytics</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WORK SAMPLES -->
+<section class="sec" id="work">
+  <div class="slabel">Work Samples</div>
+  <div class="stitle">Channels I've <em>grown</em></div>
+  <div class="work-grid reveal">
+
+    <!-- RMoney YouTube -->
+    <div class="wcard">
+      <svg class="wcard-thumb" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+        <rect width="800" height="450" fill="#0d1f0d"/>
+        <defs><radialGradient id="rg1" cx="50%" cy="50%"><stop offset="0%" stop-color="#1a3a20" stop-opacity="1"/><stop offset="100%" stop-color="#0a140a" stop-opacity="1"/></radialGradient></defs>
+        <rect width="800" height="450" fill="url(#rg1)"/>
+        <circle cx="400" cy="200" r="170" fill="none" stroke="#2d5a36" stroke-width="1" opacity="0.4"/>
+        <circle cx="400" cy="200" r="120" fill="none" stroke="#2d5a36" stroke-width="1" opacity="0.25"/>
+        <circle cx="400" cy="200" r="60" fill="rgba(232,197,71,0.12)"/>
+        <polygon points="385,175 385,225 435,200" fill="#e8c547"/>
+        <text x="400" y="310" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#e8c547" font-weight="bold">RMoney India</text>
+        <text x="400" y="335" text-anchor="middle" font-family="monospace" font-size="11" fill="#4a8a52" letter-spacing="3">YOUTUBE · FINANCE &amp; TRADING</text>
+        <polyline points="50,380 140,340 230,352 320,295 410,305 500,262 600,238 700,205" fill="none" stroke="#e8c547" stroke-width="1.5" opacity="0.25"/>
+      </svg>
+      <div class="wcard-body">
+        <div class="wcard-platform">▶ YouTube · Finance</div>
+        <div class="wcard-title">RMoney India</div>
+        <p class="wcard-desc">Managed full content pipeline — scripting, thumbnail design, publishing schedule, and YouTube SEO for this stock broking &amp; trading education channel.</p>
+        <div class="wstats">
+          <div><div class="wstat-num">Finance</div><div class="wstat-lbl">Niche</div></div>
+          <div><div class="wstat-num">SEO</div><div class="wstat-lbl">Optimized</div></div>
+          <div><div class="wstat-num">↑ Growth</div><div class="wstat-lbl">Organic Reach</div></div>
+        </div>
+        <div class="wlink" onclick="window.open('https://youtube.com/@rmoney_india','_blank')">youtube.com/@rmoney_india ↗</div>
+      </div>
+    </div>
+
+    <!-- RMoney Instagram -->
+    <div class="wcard">
+      <svg class="wcard-thumb" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+        <rect width="800" height="450" fill="#0d0a1a"/>
+        <defs><radialGradient id="rg2" cx="30%" cy="70%"><stop offset="0%" stop-color="#2d1060" stop-opacity="0.8"/><stop offset="100%" stop-color="#0a0a1a" stop-opacity="1"/></radialGradient></defs>
+        <rect width="800" height="450" fill="url(#rg2)"/>
+        <defs><linearGradient id="igr" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f09433"/><stop offset="25%" stop-color="#e6683c"/><stop offset="50%" stop-color="#dc2743"/><stop offset="75%" stop-color="#cc2366"/><stop offset="100%" stop-color="#bc1888"/></linearGradient></defs>
+        <rect x="310" y="130" width="180" height="180" rx="45" fill="none" stroke="url(#igr)" stroke-width="3" opacity="0.85"/>
+        <circle cx="400" cy="220" r="50" fill="none" stroke="#e8c547" stroke-width="2.5" opacity="0.8"/>
+        <circle cx="458" cy="162" r="11" fill="#e8c547" opacity="0.8"/>
+        <text x="400" y="352" text-anchor="middle" font-family="Georgia,serif" font-size="19" fill="#e8c547" font-weight="bold">@rmoneyindia</text>
+        <text x="400" y="375" text-anchor="middle" font-family="monospace" font-size="11" fill="#7050c0" letter-spacing="3">INSTAGRAM · BRAND &amp; CAMPAIGNS</text>
+      </svg>
+      <div class="wcard-body">
+        <div class="wcard-platform">📸 Instagram · Brand</div>
+        <div class="wcard-title">RMoney India</div>
+        <p class="wcard-desc">Managed brand identity, reels, promotional posts, and engagement campaigns on Instagram. Created visually consistent content to grow followers and drive conversions.</p>
+        <div class="wstats">
+          <div><div class="wstat-num">Reels</div><div class="wstat-lbl">&amp; Carousels</div></div>
+          <div><div class="wstat-num">Brand</div><div class="wstat-lbl">Consistency</div></div>
+          <div><div class="wstat-num">↑ Reach</div><div class="wstat-lbl">Growth</div></div>
+        </div>
+        <div class="wlink" onclick="window.open('https://www.instagram.com/rmoneyindia','_blank')">instagram.com/rmoneyindia ↗</div>
+      </div>
+    </div>
+
+    <!-- Singer Nikhil YouTube -->
+    <div class="wcard">
+      <svg class="wcard-thumb" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+        <rect width="800" height="450" fill="#0a0005"/>
+        <defs><radialGradient id="rg3" cx="50%" cy="50%"><stop offset="0%" stop-color="#2a0a1a" stop-opacity="1"/><stop offset="100%" stop-color="#0a0005" stop-opacity="1"/></radialGradient><radialGradient id="sp3" cx="50%" cy="50%"><stop offset="0%" stop-color="#e8c547" stop-opacity="0.12"/><stop offset="70%" stop-color="#e8c547" stop-opacity="0"/></radialGradient></defs>
+        <rect width="800" height="450" fill="url(#rg3)"/>
+        <ellipse cx="400" cy="210" rx="260" ry="190" fill="url(#sp3)"/>
+        <rect x="375" y="130" width="50" height="88" rx="25" fill="none" stroke="#e8c547" stroke-width="3" opacity="0.9"/>
+        <path d="M340,200 Q340,262 400,262 Q460,262 460,200" fill="none" stroke="#e8c547" stroke-width="2.5" opacity="0.9"/>
+        <line x1="400" y1="262" x2="400" y2="300" stroke="#e8c547" stroke-width="2.5" opacity="0.9"/>
+        <line x1="372" y1="300" x2="428" y2="300" stroke="#e8c547" stroke-width="2.5" opacity="0.9"/>
+        <path d="M312,185 Q292,218 312,252" fill="none" stroke="#e8c547" stroke-width="1.5" opacity="0.35"/>
+        <path d="M282,168 Q252,218 282,268" fill="none" stroke="#e8c547" stroke-width="1.5" opacity="0.2"/>
+        <path d="M488,185 Q508,218 488,252" fill="none" stroke="#e8c547" stroke-width="1.5" opacity="0.35"/>
+        <path d="M518,168 Q548,218 518,268" fill="none" stroke="#e8c547" stroke-width="1.5" opacity="0.2"/>
+        <text x="400" y="355" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#e8c547" font-weight="bold">Singer Nikhil Verma</text>
+        <text x="400" y="378" text-anchor="middle" font-family="monospace" font-size="11" fill="#8a3a3a" letter-spacing="3">YOUTUBE · MUSIC ARTIST</text>
+      </svg>
+      <div class="wcard-body">
+        <div class="wcard-platform">▶ YouTube · Music</div>
+        <div class="wcard-title">Singer Nikhil Verma</div>
+        <p class="wcard-desc">Grew music artist channel — content strategy, thumbnail design, reel creation for song promotions, and audience building via consistent publishing and engagement.</p>
+        <div class="wstats">
+          <div><div class="wstat-num">Music</div><div class="wstat-lbl">Promotion</div></div>
+          <div><div class="wstat-num">Reels</div><div class="wstat-lbl">&amp; Shorts</div></div>
+          <div><div class="wstat-num">Artist</div><div class="wstat-lbl">Branding</div></div>
+        </div>
+        <div class="wlink" onclick="window.open('https://youtube.com/@singernikhilverma','_blank')">youtube.com/@singernikhilverma ↗</div>
+      </div>
+    </div>
+
+    <!-- Singer Nikhil Instagram -->
+    <div class="wcard">
+      <svg class="wcard-thumb" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+        <rect width="800" height="450" fill="#0a0010"/>
+        <defs><radialGradient id="rg4" cx="60%" cy="40%"><stop offset="0%" stop-color="#200535" stop-opacity="1"/><stop offset="100%" stop-color="#0a0010" stop-opacity="1"/></radialGradient><linearGradient id="igr2" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f09433"/><stop offset="50%" stop-color="#dc2743"/><stop offset="100%" stop-color="#bc1888"/></linearGradient></defs>
+        <rect width="800" height="450" fill="url(#rg4)"/>
+        <rect x="310" y="125" width="180" height="180" rx="45" fill="none" stroke="url(#igr2)" stroke-width="3" opacity="0.85"/>
+        <circle cx="400" cy="215" r="52" fill="none" stroke="#e8c547" stroke-width="2.5" opacity="0.8"/>
+        <circle cx="458" cy="157" r="11" fill="#e8c547" opacity="0.8"/>
+        <rect x="390" y="185" width="20" height="36" rx="10" fill="#e8c547" opacity="0.65"/>
+        <path d="M378,210 Q378,236 400,236 Q422,236 422,210" fill="none" stroke="#e8c547" stroke-width="2" opacity="0.65"/>
+        <line x1="400" y1="236" x2="400" y2="250" stroke="#e8c547" stroke-width="2" opacity="0.65"/>
+        <text x="400" y="345" text-anchor="middle" font-family="Georgia,serif" font-size="17" fill="#e8c547" font-weight="bold">@iamsingernikhilverma</text>
+        <text x="400" y="368" text-anchor="middle" font-family="monospace" font-size="11" fill="#8a3a6a" letter-spacing="3">INSTAGRAM · MUSIC ARTIST</text>
+      </svg>
+      <div class="wcard-body">
+        <div class="wcard-platform">📸 Instagram · Music</div>
+        <div class="wcard-title">Singer Nikhil Verma</div>
+        <p class="wcard-desc">Managed the artist's Instagram — reels, story campaigns, song release posts, and fan engagement to build a loyal music audience and grow organic reach.</p>
+        <div class="wstats">
+          <div><div class="wstat-num">Reels</div><div class="wstat-lbl">&amp; Stories</div></div>
+          <div><div class="wstat-num">Release</div><div class="wstat-lbl">Campaigns</div></div>
+          <div><div class="wstat-num">Fan</div><div class="wstat-lbl">Engagement</div></div>
+        </div>
+        <div class="wlink" onclick="window.open('https://www.instagram.com/iamsingernikhilverma','_blank')">instagram.com/iamsingernikhilverma ↗</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PLATFORMS -->
+<section class="sec" style="padding-bottom:0;">
+  <div class="slabel">Platforms</div>
+  <div class="stitle" style="margin-bottom:2rem;">Everywhere <em>it matters</em></div>
+  <div class="plat-strip reveal">
+    <div class="plat"><div class="plat-icon">📸</div><div class="plat-name">Instagram</div></div>
+    <div class="plat"><div class="plat-icon">💼</div><div class="plat-name">LinkedIn</div></div>
+    <div class="plat"><div class="plat-icon">▶️</div><div class="plat-name">YouTube</div></div>
+    <div class="plat"><div class="plat-icon">👥</div><div class="plat-name">Facebook</div></div>
+    <div class="plat"><div class="plat-icon">𝕏</div><div class="plat-name">Twitter / X</div></div>
+  </div>
+</section>
+<div style="overflow:hidden;position:relative;z-index:1;margin-top:3rem;">
+  <div class="mq-wrap">
+    <div class="mq">
+      <span class="mbadge">Google Analytics</span><span class="mbadge">GA4</span><span class="mbadge">Google Search Console</span><span class="mbadge">SEMrush</span><span class="mbadge">YouTube Analytics</span><span class="mbadge">WordPress</span><span class="mbadge">HubSpot</span><span class="mbadge">Canva</span><span class="mbadge">CapCut</span><span class="mbadge">ChatGPT</span><span class="mbadge">Claude</span><span class="mbadge">Gemini</span><span class="mbadge">Perplexity</span><span class="mbadge">MS Excel</span><span class="mbadge">Google Docs</span>
+      <span class="mbadge">Google Analytics</span><span class="mbadge">GA4</span><span class="mbadge">Google Search Console</span><span class="mbadge">SEMrush</span><span class="mbadge">YouTube Analytics</span><span class="mbadge">WordPress</span><span class="mbadge">HubSpot</span><span class="mbadge">Canva</span><span class="mbadge">CapCut</span><span class="mbadge">ChatGPT</span><span class="mbadge">Claude</span><span class="mbadge">Gemini</span><span class="mbadge">Perplexity</span><span class="mbadge">MS Excel</span><span class="mbadge">Google Docs</span>
+    </div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section class="sec" id="skills">
+  <div class="slabel">Skills</div>
+  <div class="stitle">What I <em>bring</em></div>
+  <div class="skills-grid reveal">
+    <div class="skcard"><div class="skicon">📣</div><div class="sktitle">Social Media Strategy</div><div class="skitems">Content Planning · Campaign Management · Brand Building · Audience Growth · Engagement Optimization</div></div>
+    <div class="skcard"><div class="skicon">✍️</div><div class="sktitle">Copywriting & Content</div><div class="skitems">Social Copywriting · Creative Messaging · Caption Writing · Storytelling · Multimedia Content · Reels</div></div>
+    <div class="skcard"><div class="skicon">📊</div><div class="sktitle">Analytics & Tools</div><div class="skitems">Google Analytics · GA4 · GSC · SEMrush · YouTube Analytics · KPI Monitoring · Optimization</div></div>
+    <div class="skcard"><div class="skicon">🎨</div><div class="sktitle">Graphic Design</div><div class="skitems">Canva · Brochure Design · Social Creatives · Thumbnails · Recognition Posts · Brand Collateral</div></div>
+    <div class="skcard"><div class="skicon">🔍</div><div class="sktitle">SEO & Optimization</div><div class="skitems">SEO Fundamentals · Keyword Research · Content Optimization · Search Visibility · YouTube SEO</div></div>
+    <div class="skcard"><div class="skicon">🤖</div><div class="sktitle">AI & Automation</div><div class="skitems">ChatGPT · Gemini · Claude · Perplexity · AI Content Assistance · Research · Workflow Optimization</div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EDUCATION -->
+<section class="sec" id="education">
+  <div class="slabel">Education</div>
+  <div class="stitle">Academic <em>foundation</em></div>
+  <div class="edu-grid reveal">
+    <div class="educard"><div class="eduyear">2021 — 2023</div><div class="edudeg">B.Com — Sales, Advertising & Marketing</div><div class="edusch">St. Johns College, Agra</div></div>
+    <div class="educard"><div class="eduyear">2020</div><div class="edudeg">12th Standard</div><div class="edusch">SBN Public School</div></div>
+    <div class="educard"><div class="eduyear">2018</div><div class="edudeg">10th Standard</div><div class="edusch">SBN Public School</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-name">Chirag Goyal</div>
+  <div class="f-copy">© 2025 · Social Media Executive</div>
+  <div class="f-contact">chiraggoyal0321@gmail.com</div>
+</footer>
+
+<script>
+/* PARTICLES */
+const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');
+let W,H,pts=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+function mkPt(){return{x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.5,a:Math.random()};}
+for(let i=0;i<55;i++)pts.push(mkPt());
+function drawParticles(){
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1;
+    if(p.y<0||p.y>H)p.vy*=-1;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(232,197,71,${p.a*.3})`;ctx.fill();
+  });
+  pts.forEach((a,i)=>pts.slice(i+1).forEach(b=>{
+    const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<120){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(232,197,71,${.08*(1-d/120)})`;ctx.lineWidth=.5;ctx.stroke();}
+  }));
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+/* CURSOR GLOW */
+const glow=document.getElementById('cglow');
+document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
+
+/* SCROLL PROGRESS */
+const pgbar=document.getElementById('pgbar');
+window.addEventListener('scroll',()=>{
+  const pct=window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;
+  pgbar.style.width=pct+'%';
+});
+
+/* SCROLL REVEAL */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});
+},{threshold:.1});
+document.querySelectorAll('.reveal,.reveal-left').forEach(r=>obs.observe(r));
+</script>
+</body>
+</html>
